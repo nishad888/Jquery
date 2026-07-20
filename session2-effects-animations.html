@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session 2: Effects & Animations</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px 20px;
+    color: #222;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 { color: #2b3a67; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  h2 { margin-top: 0; color: #3b4a7a; font-size: 1.1rem; }
+  code {
+    background: #eef1fb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #1e2338;
+    color: #e6e8f5;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  button {
+    background: #4a5fc1;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    margin: 4px 6px 4px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  button:hover { background: #3a4ba0; }
+  .box {
+    width: 100%;
+    padding: 20px;
+    background: #ffe9a8;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 14px;
+  }
+  .readmore-panel {
+    display: none;
+    background: #eaf4ff;
+    border-left: 4px solid #4a90d9;
+    padding: 14px;
+    border-radius: 4px;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  #chainBox {
+    width: 120px;
+    height: 60px;
+    background: #6c63ff;
+    border-radius: 8px;
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Session 2 &mdash; Effects &amp; Animations</h1>
+
+  <div class="card">
+    <h2>Topics: .hide(), .show(), .fadeIn(), .slideToggle()</h2>
+    <pre>$("#el").hide();            // instantly hidden
+$("#el").show();            // instantly visible
+$("#el").fadeIn(400);       // fades in over 400ms
+$("#el").fadeOut(400);      // fades out over 400ms
+$("#el").slideToggle(400);  // slides open/closed</pre>
+
+    <button id="hideBtn">.hide()</button>
+    <button id="showBtn">.show()</button>
+    <button id="fadeInBtn">.fadeIn()</button>
+    <button id="fadeOutBtn">.fadeOut()</button>
+    <button id="slideBtn">.slideToggle()</button>
+
+    <div id="demoBox" class="box">Watch me animate!</div>
+  </div>
+
+  <div class="card">
+    <h2>Animation Chaining</h2>
+    <p>jQuery methods return the same object, so you can chain multiple actions in sequence:</p>
+    <pre>$("#chainBox")
+  .fadeOut(300)
+  .fadeIn(300)
+  .animate({ marginLeft: "200px" }, 400)
+  .animate({ marginLeft: "0px" }, 400);</pre>
+    <button id="chainBtn">Run Chained Animation</button>
+    <div id="chainBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>Demo: Expanding "Read More" Section</h2>
+    <p>
+      This is a short preview of an article.
+      <a href="#" id="readMoreLink">Read More</a>
+    </p>
+    <div id="readMorePanel" class="readmore-panel">
+      Here is the rest of the content, revealed with <code>.slideToggle()</code>.
+      This pattern is common on blogs and product pages to keep the page compact
+      while still letting users expand for more detail.
+    </div>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    $("#hideBtn").click(function () { $("#demoBox").hide(); });
+    $("#showBtn").click(function () { $("#demoBox").show(); });
+    $("#fadeInBtn").click(function () { $("#demoBox").fadeIn(400); });
+    $("#fadeOutBtn").click(function () { $("#demoBox").fadeOut(400); });
+    $("#slideBtn").click(function () { $("#demoBox").slideToggle(400); });
+
+    $("#chainBtn").click(function () {
+      $("#chainBox")
+        .fadeOut(300)
+        .fadeIn(300)
+        .animate({ marginLeft: "200px" }, 400)
+        .animate({ marginLeft: "0px" }, 400);
+    });
+
+    $("#readMoreLink").click(function (e) {
+      e.preventDefault();
+      $("#readMorePanel").slideToggle(400);
+      const isOpen = $(this).text() === "Read Less";
+      $(this).text(isOpen ? "Read More" : "Read Less");
+    });
+  });
+</script>
+</body>
+</html>

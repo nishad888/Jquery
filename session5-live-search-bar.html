@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session 5: Mini Project — Live Search Bar</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px 20px;
+    color: #222;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 { color: #2b3a67; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  h2 { margin-top: 0; color: #3b4a7a; font-size: 1.1rem; }
+  pre {
+    background: #1e2338;
+    color: #e6e8f5;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  .search-wrap {
+    position: relative;
+    max-width: 500px;
+  }
+  #searchInput {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 2px solid #4a5fc1;
+    border-radius: 8px;
+    outline: none;
+  }
+  #suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    display: none;
+    z-index: 10;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+  }
+  .suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover, .suggestion-item.active {
+    background: #eaf4ff;
+  }
+  .suggestion-item .cat {
+    color: #888;
+    font-size: 0.8rem;
+  }
+  mark {
+    background: #ffe9a8;
+    padding: 0;
+  }
+  #resultMsg {
+    margin-top: 14px;
+    padding: 12px;
+    background: #d7f7d7;
+    border-radius: 6px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Session 5 &mdash; Mini Project: Live Search Bar</h1>
+
+  <div class="card">
+    <h2>Goal</h2>
+    <p>Implement a search suggestion feature using jQuery + JSON: as the user types, matching
+    items from a JSON dataset are filtered and shown live underneath the input &mdash; the same
+    pattern used by real-world search boxes like Amazon's.</p>
+  </div>
+
+  <div class="card">
+    <h2>Trainer Tip</h2>
+    <p>Think about how Amazon's search bar behaves: you type a couple of letters and instantly
+    see relevant product suggestions, often grouped or highlighted by category, before you even
+    hit "Search." That's exactly the interaction this demo recreates &mdash; keyup events filtering
+    a JSON array and re-rendering the suggestion list on every keystroke.</p>
+  </div>
+
+  <div class="card">
+    <h2>Live Demo</h2>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search products (try 'phone', 'shoe', 'watch')...">
+      <div id="suggestions"></div>
+    </div>
+    <div id="resultMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>How It Works</h2>
+    <pre>const products = [
+  { name: "Wireless Bluetooth Headphones", category: "Electronics" },
+  { name: "Running Shoes", category: "Footwear" },
+  ...
+];
+
+$("#searchInput").on("keyup", function () {
+  const query = $(this).val().toLowerCase().trim();
+  $("#suggestions").empty();
+
+  if (query === "") { $("#suggestions").hide(); return; }
+
+  const matches = products.filter(p =>
+    p.name.toLowerCase().includes(query)
+  );
+
+  matches.forEach(p => {
+    $("#suggestions").append(
+      "&lt;div class='suggestion-item'&gt;" + p.name + "&lt;/div&gt;"
+    );
+  });
+
+  $("#suggestions").show();
+});</pre>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    // Mock JSON dataset — in a real app this would come from an AJAX call
+    const products = [
+      { name: "Wireless Bluetooth Headphones", category: "Electronics" },
+      { name: "Smartphone 128GB", category: "Electronics" },
+      { name: "Smart Watch Fitness Tracker", category: "Electronics" },
+      { name: "USB-C Fast Charger", category: "Electronics" },
+      { name: "Noise Cancelling Earbuds", category: "Electronics" },
+      { name: "Running Shoes", category: "Footwear" },
+      { name: "Leather Dress Shoes", category: "Footwear" },
+      { name: "Hiking Boots", category: "Footwear" },
+      { name: "Canvas Sneakers", category: "Footwear" },
+      { name: "Stainless Steel Water Bottle", category: "Home" },
+      { name: "Non-Stick Frying Pan", category: "Home" },
+      { name: "Memory Foam Pillow", category: "Home" },
+      { name: "LED Desk Lamp", category: "Home" },
+      { name: "Yoga Mat", category: "Fitness" },
+      { name: "Adjustable Dumbbell Set", category: "Fitness" },
+      { name: "Digital Kitchen Watch Timer", category: "Home" },
+      { name: "Phone Case with Card Holder", category: "Electronics" },
+      { name: "Wireless Phone Charger Stand", category: "Electronics" }
+    ];
+
+    const $input = $("#searchInput");
+    const $suggestions = $("#suggestions");
+    const $resultMsg = $("#resultMsg");
+
+    function highlight(text, query) {
+      const idx = text.toLowerCase().indexOf(query);
+      if (idx === -1) return text;
+      return text.substring(0, idx) +
+        "<mark>" + text.substring(idx, idx + query.length) + "</mark>" +
+        text.substring(idx + query.length);
+    }
+
+    $input.on("keyup", function () {
+      const query = $(this).val().toLowerCase().trim();
+      $suggestions.empty();
+      $resultMsg.hide();
+
+      if (query === "") {
+        $suggestions.hide();
+        return;
+      }
+
+      const matches = products.filter(function (p) {
+        return p.name.toLowerCase().includes(query);
+      });
+
+      if (matches.length === 0) {
+        $suggestions.append("<div class='suggestion-item'>No matches found</div>");
+      } else {
+        matches.forEach(function (p) {
+          const $item = $(
+            "<div class='suggestion-item'>" +
+              "<span>" + highlight(p.name, query) + "</span>" +
+              "<span class='cat'>" + p.category + "</span>" +
+            "</div>"
+          );
+          $item.on("click", function () {
+            $input.val(p.name);
+            $suggestions.hide();
+            $resultMsg.text("Selected: " + p.name + " (" + p.category + ")").show();
+          });
+          $suggestions.append($item);
+        });
+      }
+
+      $suggestions.show();
+    });
+
+    // Hide suggestions when clicking outside
+    $(document).on("click", function (e) {
+      if (!$(e.target).closest(".search-wrap").length) {
+        $suggestions.hide();
+      }
+    });
+  });
+</script>
+</body>
+</html>

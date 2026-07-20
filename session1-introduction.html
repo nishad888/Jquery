@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session 1: Introduction to jQuery</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px 20px;
+    color: #222;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 { color: #2b3a67; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  h2 { margin-top: 0; color: #3b4a7a; font-size: 1.1rem; }
+  code {
+    background: #eef1fb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #1e2338;
+    color: #e6e8f5;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  button {
+    background: #4a5fc1;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    margin-right: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  button:hover { background: #3a4ba0; }
+  #box {
+    margin-top: 16px;
+    padding: 20px;
+    background: #ffe9a8;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+  }
+  #para {
+    margin-top: 16px;
+    padding: 14px;
+    background: #eaf4ff;
+    border-left: 4px solid #4a90d9;
+    border-radius: 4px;
+  }
+  ul { line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Session 1 &mdash; Introduction to jQuery</h1>
+
+  <div class="card">
+    <h2>Why use jQuery?</h2>
+    <ul>
+      <li><strong>Simplifies DOM manipulation</strong> &mdash; selecting and changing elements takes far less code than vanilla JavaScript.</li>
+      <li><strong>Cross-browser consistency</strong> &mdash; jQuery smooths over differences between older browsers.</li>
+      <li><strong>Built-in effects &amp; animations</strong> &mdash; things like fading and sliding are one line of code.</li>
+      <li><strong>Easy AJAX</strong> &mdash; fetching data from a server is simplified into a few readable methods.</li>
+      <li><strong>Huge plugin ecosystem</strong> &mdash; carousels, date pickers, validation, and more are ready to use.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Linking the CDN</h2>
+    <p>Instead of downloading jQuery, you can link it directly from a CDN (Content Delivery Network) in your <code>&lt;head&gt;</code> or before your closing <code>&lt;/body&gt;</code> tag:</p>
+    <pre>&lt;script src="https://code.jquery.com/jquery-3.7.1.min.js"&gt;&lt;/script&gt;</pre>
+    <p>This page itself loads jQuery this way &mdash; check the page source.</p>
+  </div>
+
+  <div class="card">
+    <h2>Selectors: <code>$(selector).action()</code></h2>
+    <p>jQuery selectors work just like CSS selectors, wrapped in <code>$()</code>:</p>
+    <pre>$("#id")        // select by ID
+$(".class")     // select by class
+$("p")          // select by tag
+$("div.card p") // nested selector</pre>
+    <p>Once selected, you chain an <strong>action</strong>, e.g. <code>$("#box").hide()</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Demo: Hide and Show Elements with Buttons</h2>
+    <button id="hideBtn">Hide Box</button>
+    <button id="showBtn">Show Box</button>
+    <button id="toggleBtn">Toggle Box</button>
+
+    <div id="box">I am a box selected with <code>$("#box")</code></div>
+
+    <p id="para">This paragraph demonstrates changing text with jQuery.</p>
+    <button id="changeTextBtn">Change Paragraph Text</button>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    // Selector + action demos
+    $("#hideBtn").click(function () {
+      $("#box").hide();
+    });
+
+    $("#showBtn").click(function () {
+      $("#box").show();
+    });
+
+    $("#toggleBtn").click(function () {
+      $("#box").toggle();
+    });
+
+    $("#changeTextBtn").click(function () {
+      $("#para").text("Text changed using $('#para').text('...') — that's jQuery selectors + actions in one line.");
+    });
+  });
+</script>
+</body>
+</html>

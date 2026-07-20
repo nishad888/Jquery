@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session 3: DOM Manipulation & Events</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px 20px;
+    color: #222;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 { color: #2b3a67; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  h2 { margin-top: 0; color: #3b4a7a; font-size: 1.1rem; }
+  code {
+    background: #eef1fb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #1e2338;
+    color: #e6e8f5;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  button {
+    background: #4a5fc1;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    margin: 4px 6px 4px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  button:hover { background: #3a4ba0; }
+  #styleTarget {
+    margin-top: 14px;
+    padding: 16px;
+    background: #ffe9a8;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  #htmlTarget {
+    margin-top: 14px;
+    padding: 14px;
+    background: #eaf4ff;
+    border-radius: 8px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+  }
+  #counterInfo {
+    margin-top: 8px;
+    font-weight: 600;
+    color: #3b4a7a;
+  }
+  select { padding: 6px 10px; border-radius: 6px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Session 3 &mdash; DOM Manipulation &amp; Events</h1>
+
+  <div class="card">
+    <h2>Changing Text, CSS, and HTML Dynamically</h2>
+    <pre>$("#el").text("new text");        // change text
+$("#el").css("color", "red");     // change one style
+$("#el").css({ color:"red", fontWeight:"bold" }); // change multiple
+$("#el").html("&lt;b&gt;new markup&lt;/b&gt;"); // change inner HTML</pre>
+
+    <div id="styleTarget">Click the buttons to change me!</div>
+    <button id="textBtn">Change Text</button>
+    <button id="cssBtn">Change CSS</button>
+    <button id="htmlBtn">Change HTML (bold + color)</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <div class="card">
+    <h2>Handling click, keyup, and change Events</h2>
+    <pre>$("#btn").click(function(){ ... });
+$("#input").on("keyup", function(){ ... });
+$("#select").on("change", function(){ ... });</pre>
+
+    <div id="htmlTarget">Try the controls below and watch this box update.</div>
+
+    <p style="margin-top:14px;"><strong>keyup</strong> — type here:</p>
+    <input type="text" id="keyupInput" placeholder="Type something...">
+
+    <p style="margin-top:14px;"><strong>change</strong> — pick an option:</p>
+    <select id="changeSelect">
+      <option value="">-- choose a color --</option>
+      <option value="#ffe9a8">Yellow</option>
+      <option value="#eaf4ff">Blue</option>
+      <option value="#d7f7d7">Green</option>
+      <option value="#ffd6d6">Red</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Demo: Live Word Counter in Textarea</h2>
+    <textarea id="wordTextarea" placeholder="Start typing here..."></textarea>
+    <div id="counterInfo">Words: 0 | Characters: 0</div>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    // ----- Text / CSS / HTML manipulation -----
+    $("#textBtn").click(function () {
+      $("#styleTarget").text("Text changed with .text()!");
+    });
+
+    $("#cssBtn").click(function () {
+      $("#styleTarget").css({
+        backgroundColor: "#d7f7d7",
+        color: "#1a5c1a",
+        fontWeight: "bold"
+      });
+    });
+
+    $("#htmlBtn").click(function () {
+      $("#styleTarget").html("<b style='color:#c0392b;'>HTML injected with .html()!</b>");
+    });
+
+    $("#resetBtn").click(function () {
+      $("#styleTarget")
+        .text("Click the buttons to change me!")
+        .css({ backgroundColor: "#ffe9a8", color: "#222", fontWeight: "normal" });
+    });
+
+    // ----- click / keyup / change events -----
+    $("#keyupInput").on("keyup", function () {
+      const val = $(this).val();
+      $("#htmlTarget").text(val === "" ? "Try the controls below and watch this box update." : "You typed: " + val);
+    });
+
+    $("#changeSelect").on("change", function () {
+      const color = $(this).val();
+      if (color) {
+        $("#htmlTarget").css("backgroundColor", color).text("Background changed via 'change' event!");
+      }
+    });
+
+    // ----- Live word counter -----
+    $("#wordTextarea").on("keyup", function () {
+      const text = $(this).val();
+      const chars = text.length;
+      const words = text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
+      $("#counterInfo").text("Words: " + words + " | Characters: " + chars);
+    });
+  });
+</script>
+</body>
+</html>

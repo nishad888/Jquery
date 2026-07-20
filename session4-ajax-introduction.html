@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session 4: AJAX Introduction</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    margin: 0;
+    padding: 40px 20px;
+    color: #222;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  h1 { color: #2b3a67; }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  h2 { margin-top: 0; color: #3b4a7a; font-size: 1.1rem; }
+  code {
+    background: #eef1fb;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #1e2338;
+    color: #e6e8f5;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+  button {
+    background: #4a5fc1;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    margin: 4px 6px 4px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  button:hover { background: #3a4ba0; }
+  #userCards {
+    margin-top: 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .user-card {
+    background: #eaf4ff;
+    border-left: 4px solid #4a90d9;
+    padding: 12px 14px;
+    border-radius: 6px;
+  }
+  .user-card strong { color: #2b3a67; }
+  #loadingMsg { color: #888; font-style: italic; margin-top: 10px; }
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+  .compare h3 { margin: 0 0 8px 0; font-size: 0.95rem; color: #3b4a7a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Session 4 &mdash; AJAX Introduction</h1>
+
+  <div class="card">
+    <h2>What is AJAX?</h2>
+    <p><strong>AJAX</strong> stands for <em>Asynchronous JavaScript and XML</em>. It lets a web page
+    request data from a server and update itself <strong>without reloading the page</strong>.
+    These days the "data" is almost always JSON rather than XML, but the name has stuck.</p>
+    <p><strong>Purpose:</strong> AJAX is what makes modern web apps feel fast and app-like &mdash;
+    think of infinite-scrolling feeds, live search suggestions, or a form that submits without
+    a page refresh. Instead of the whole page reloading, JavaScript quietly fetches new data
+    in the background and updates just the part of the page that needs to change.</p>
+  </div>
+
+  <div class="card">
+    <h2>Fetching JSON from a Mock API</h2>
+    <p>jQuery's <code>$.ajax()</code> (or its shortcut <code>$.getJSON()</code>) sends a request
+    and hands you the parsed JSON in a callback:</p>
+    <pre>$.ajax({
+  url: "https://jsonplaceholder.typicode.com/users",
+  method: "GET",
+  dataType: "json",
+  success: function (data) {
+    console.log(data); // array of user objects
+  },
+  error: function (err) {
+    console.error("Request failed:", err);
+  }
+});</pre>
+  </div>
+
+  <div class="card">
+    <h2>Demo: Load User Data Dynamically Without Reloading the Page</h2>
+    <p>Clicking the button below calls a public mock API
+    (<code>jsonplaceholder.typicode.com</code>) and renders the results &mdash; no page reload.</p>
+    <button id="loadUsersBtn">Load Users</button>
+    <div id="loadingMsg" style="display:none;">Loading users&hellip;</div>
+    <div id="userCards"></div>
+  </div>
+
+  <div class="card">
+    <h2>AI Integration: Same Logic in Modern fetch() Syntax</h2>
+    <p>Here's the same request written with jQuery's <code>$.ajax()</code> next to the modern
+    native <code>fetch()</code> equivalent, so you can see how the concepts map across:</p>
+    <div class="compare">
+      <div>
+        <h3>jQuery $.ajax()</h3>
+        <pre>$.ajax({
+  url: API_URL,
+  method: "GET",
+  dataType: "json",
+  success: function (data) {
+    renderUsers(data);
+  },
+  error: function (err) {
+    console.error(err);
+  }
+});</pre>
+      </div>
+      <div>
+        <h3>Modern fetch()</h3>
+        <pre>fetch(API_URL)
+  .then(function (res) {
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  })
+  .then(function (data) {
+    renderUsers(data);
+  })
+  .catch(function (err) {
+    console.error(err);
+  });</pre>
+      </div>
+    </div>
+    <p style="margin-top:12px;">Both do the same job: send a GET request, wait for it
+    asynchronously, and hand you parsed JSON. <code>fetch()</code> is built into the browser
+    (no library needed) and uses Promises, while <code>$.ajax()</code> uses callbacks and needs
+    jQuery loaded. Click below to run the fetch() version against the same API.</p>
+    <button id="fetchUsersBtn">Load Users with fetch()</button>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    const API_URL = "https://jsonplaceholder.typicode.com/users";
+
+    function renderUsers(data) {
+      const $container = $("#userCards");
+      $container.empty();
+      data.slice(0, 5).forEach(function (user) {
+        $container.append(
+          "<div class='user-card'>" +
+            "<strong>" + user.name + "</strong> (@" + user.username + ")<br>" +
+            "Email: " + user.email + "<br>" +
+            "City: " + user.address.city +
+          "</div>"
+        );
+      });
+    }
+
+    // jQuery AJAX version
+    $("#loadUsersBtn").click(function () {
+      $("#loadingMsg").show();
+      $("#userCards").empty();
+      $.ajax({
+        url: API_URL,
+        method: "GET",
+        dataType: "json",
+        success: function (data) {
+          $("#loadingMsg").hide();
+          renderUsers(data);
+        },
+        error: function () {
+          $("#loadingMsg").hide();
+          $("#userCards").html("<p style='color:red;'>Failed to load users.</p>");
+        }
+      });
+    });
+
+    // Modern fetch() version — same task, different syntax
+    $("#fetchUsersBtn").click(function () {
+      $("#loadingMsg").show();
+      $("#userCards").empty();
+      fetch(API_URL)
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          $("#loadingMsg").hide();
+          renderUsers(data);
+        })
+        .catch(function () {
+          $("#loadingMsg").hide();
+          $("#userCards").html("<p style='color:red;'>Failed to load users.</p>");
+        });
+    });
+  });
+</script>
+</body>
+</html>
